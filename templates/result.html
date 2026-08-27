@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Student Analytics</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Responsive Explanation Grid Styles */
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 16px;
+            width: 100%;
+        }
+        
+        .explanation-chip-card {
+            background: rgba(255, 255, 255, 0.02);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-height: 90px;
+            height: 100%;
+            box-sizing: border-box;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeUpIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+        
+        .explanation-chip-card.span-two {
+            grid-column: span 2;
+        }
+        
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .explanation-grid {
+                grid-template-columns: repeat(2, minmax(220px, 1fr));
+                gap: 16px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .explanation-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .explanation-chip-card.span-two {
+                grid-column: span 1;
+            }
+        }
+
+        /* Hero Row Layout grid override */
+        .prediction-hero-grid {
+            display: grid;
+            grid-template-columns: 380px minmax(0, 1fr);
+            gap: 32px;
+            align-items: start;
+            width: 100%;
+            margin-top: 30px;
+            margin-bottom: 24px;
+        }
+        
+        .prediction-hero-left {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .prediction-hero-right {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-self: start;
+            margin: 0;
+            width: 100%;
+            height: auto;
+            min-height: auto;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 992px) {
+            .prediction-hero-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Aurora Background Layer -->
+    <div class="aurora-container">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+        <div class="aurora-blob blob-4"></div>
+        <div class="aurora-blob blob-5"></div>
+        <div class="particles-overlay"></div>
+    </div>
+
+    <!-- Sticky Transparent Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" href="/">🎓 Student Performance AI</a>
+            <ul class="nav-links">
+                <li class="nav-link"><a href="/">🏠 Home</a></li>
+                <li class="nav-link"><a href="#prediction" id="navPredictLink" class="active">📝 Local XAI (Student Explanation)</a></li>
+                <li class="nav-link"><a href="#analytics" id="navAnalyticsLink">📊 Global XAI (Model Analysis)</a></li>
+                <li class="nav-link"><a href="#" id="navMentorLink">🤖 AI Mentor</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-btn" id="themeToggle" aria-label="Toggle Theme">
+                    <svg id="themeToggleIcon" viewBox="0 0 24 24">
+                        <!-- Populated by JS -->
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        
+        <!-- ================================================== -->
+        <!-- TAB 1: INDIVIDUAL PREDICTION RESULTS               -->
+        <!-- ================================================== -->
+        <div class="tab-section active" id="predictionSection">
+            
+            <header class="hero-section" style="padding-top: 30px;">
+                <div class="hero-shapes">
+                    <div class="hero-shape shape-1"></div>
+                    <div class="hero-shape shape-2"></div>
+                </div>
+                <h1 class="hero-title">Student Prediction Dashboard</h1>
+                <p class="hero-subtitle">Individual metric diagnostics, predictive models, and personalized AI mentor recommendations.</p>
+                
+                <a href="/" class="btn-aurora">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                    Predict Another Student
+                </a>
+                    <!-- Hero Section Grid (Prediction Score Card & Snapshot on Left, AI Insight on Right) -->
+            <div class="prediction-hero-grid">
+                
+                <!-- Left Column (Prediction Score & Snapshot) -->
+                <div class="prediction-hero-left">
+                    <!-- Hero Score Card -->
+                    <div class="glass-card hero-score-card stagger-1" style="padding: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+                        <div class="badge-wrapper" style="margin-bottom: 16px;">
+                            <div class="confidence-badge" id="perfBadge">
+                                Calculating...
+                            </div>
+                        </div>
+                        
+                        <div class="ring-container" style="position: relative; width: 200px; height: 200px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="200" height="200" viewBox="0 0 200 200" style="transform: rotate(-90deg);">
+                                <circle class="progress-ring-bg" cx="100" cy="100" r="82" stroke-width="8" style="fill: none; stroke: rgba(255, 255, 255, 0.03);" />
+                                <circle class="progress-ring-circle" id="scoreCircle" cx="100" cy="100" r="82" stroke-width="10" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22" style="fill: none; transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);" />
+                            </svg>
+                            <div class="score-text" style="position: absolute; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <div class="score-label" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 2px;">Predicted Score</div>
+                                <div class="score-value" id="rawScore" style="font-size: 52px; font-weight: 800; line-height: 1; color: var(--text-primary);">0</div>
+                            </div>
+                        </div>
+
+                        <div class="perf-rating" id="perfRating" style="display: none;">Calculating...</div>
+                        <div class="perf-sub" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Performance Level</div>
+                    </div>
+
+                    <!-- Compact Student Snapshot Card -->
+                    <div class="glass-card student-snapshot-card stagger-2" style="padding: 24px; display: flex; flex-direction: column;">
+                        <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            Student Snapshot
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                            <!-- Attendance -->
+                            <div class="snapshot-item" style="background: rgba(255,255,255,0.015); border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Attendance</span>
+                                <span id="valAttendance" style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ student.Attendance }}%</span>
+                            </div>
+                            <!-- Study Hours -->
+                            <div class="snapshot-item" style="background: rgba(255,255,255,0.015); border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Study Hours</span>
+                                <span id="valStudy" style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ student.Hours_Studied }} hrs/week</span>
+                            </div>
+                            <!-- Previous Score -->
+                            <div class="snapshot-item" style="background: rgba(255,255,255,0.015); border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Prev Score</span>
+                                <span id="valPrev" style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ student.Previous_Scores }}/100</span>
+                            </div>
+                            <!-- Sleep Hours -->
+                            <div class="snapshot-item" style="background: rgba(255,255,255,0.015); border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Sleep Hours</span>
+                                <span id="valSleep" style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ student.Sleep_Hours }} hrs/day</span>
+                            </div>
+                            <!-- Tutoring -->
+                            <div class="snapshot-item" style="background: rgba(255,255,255,0.015); border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Tutoring</span>
+                                <span id="valTutoring" style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ student.Tutoring_Sessions }} sessions/month</span>
+                            </div>
+                            <!-- Motivation -->
+                            <div class="snapshot-item" style="background: rgba(255,255,255,0.015); border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Motivation</span>
+                                <span id="valMotivation" style="font-size: 15px; font-weight: 700; color: var(--text-primary);">{{ student.Motivation_Level }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (AI Summary Card & Explanation Grid Stack) -->
+                <div class="prediction-hero-right">
+                    
+                    <!-- AI Generated Insight Card -->
+                    <div class="glass-card ai-summary-card stagger-2" style="padding: 30px; display: flex; flex-direction: column; box-shadow: 0 0 25px rgba(168, 85, 247, 0.08); border-color: rgba(168, 85, 247, 0.15);">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                            <div class="ai-summary-avatar" style="width: 44px; height: 44px; border-radius: 12px; background: rgba(168, 85, 247, 0.1); color: var(--accent-purple); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: none;">
+                                🧠
+                            </div>
+                            <div class="ai-summary-meta">
+                                <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 0;">AI Generated Insight</h3>
+                                <span style="font-size: 12px; color: var(--text-muted);">Cognitive Predictive Synthesis</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Beautiful Divider -->
+                        <div style="height: 1px; background: linear-gradient(90deg, rgba(168, 85, 247, 0.3), transparent); margin-bottom: 20px; width: 100%;"></div>
+                        
+                        <div class="ai-summary-content" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                            <p class="ai-summary-text" id="summaryText" style="font-size: 15px; line-height: 1.7; color: var(--text-secondary); max-width: 70ch; margin: 0; font-weight: 450;"></p>
+                            <span class="summary-cursor" id="summaryCursor"></span>
+                        </div>
+                    </div>
+
+                    <!-- Why the Model Predicted This Score (Stacked Below AI Insight) -->
+                    <div class="stagger-3" style="display: flex; flex-direction: column; gap: 16px;">
+                        <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; margin: 0;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Why the Model Predicted This Score
+                        </h3>
+                        <div id="explanationCardsGrid" class="explanation-grid">
+                            <!-- Explanation cards dynamically inserted here by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lower Dashboard Sections Grid Container -->
+            <div class="dashboard-new-grid">
+
+                <!-- Row 3: Strengths Card (col-6) & Weaknesses Card (col-6) -->
+                <!-- Strengths -->
+                <div class="glass-card col-6 stagger-1" style="border-color: rgba(16, 185, 129, 0.2); display: flex; flex-direction: column; padding: 30px;">
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; color: var(--accent-emerald);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Academic Strengths
+                    </h3>
+                    <div class="sw-list" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px;">
+                        {% for item in strengths %}
+                        <div class="sw-item-card" style="margin-bottom: 0;">
+                            <div class="sw-icon-badge" style="color: var(--accent-emerald); background: rgba(16, 185, 129, 0.1);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div class="sw-item-content">
+                                <strong>{{ item.title }}</strong>
+                                <p>{{ item.reason }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Growth Opportunities -->
+                <div class="glass-card col-6 stagger-2" style="border-color: rgba(249, 115, 22, 0.2); display: flex; flex-direction: column; padding: 30px;">
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; color: var(--accent-amber);">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        Growth Opportunities
+                    </h3>
+                    <div class="sw-list" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px;">
+                        {% for item in weaknesses %}
+                        <div class="sw-item-card weaknesses" style="margin-bottom: 0;">
+                            <div class="sw-icon-badge weakness" style="color: var(--accent-amber); background: rgba(249, 115, 22, 0.1);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            </div>
+                            <div class="sw-item-content">
+                                <strong>{{ item.title }}</strong>
+                                <p>{{ item.reason }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Row 4: Actionable Mentorship Timeline (col-8) & AI Mentor CTA (col-4) -->
+                <div class="glass-card col-8 stagger-1" style="padding: 30px;">
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 25px; display: flex; align-items: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Actionable Mentorship Timeline
+                    </h3>
+                    <div class="roadmap-container">
+                        {% if recommendations %}
+                            {% for rec in recommendations %}
+                            <div class="roadmap-item">
+                                <div class="roadmap-circle"></div>
+                                <div class="roadmap-content">
+                                    <span class="roadmap-num">Phase {{ loop.index }}</span>
+                                    <div class="roadmap-text">{{ rec }}</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="roadmap-item">
+                                <div class="roadmap-circle" style="background: var(--accent-emerald); border-color: var(--accent-emerald);"></div>
+                                <div class="roadmap-content">
+                                    <span class="roadmap-num">Optimal Routine</span>
+                                    <div class="roadmap-text" style="font-weight: 600; color: var(--text-primary);">Maintain current habits and continue consistent practice.</div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="glass-card mentor-cta-card col-4 stagger-2" id="ctaMentorCard" style="cursor: pointer; padding: 35px;">
+                    <div class="mentor-cta-title">Talk to AI Mentor</div>
+                    <div class="mentor-cta-desc">Start a private chat session with Gemini to explain your predictive score, request customized study plans, or review study techniques.</div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 20px;">
+                        <div style="font-size: 11px; font-weight: 600; color: var(--accent-cyan); text-transform: uppercase;">Sample Prompts</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255,255,255,0.06); padding: 8px 12px; border-radius: 8px;">"Explain my score factors"</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255,255,255,0.06); padding: 8px 12px; border-radius: 8px;">"Build a custom 4-week study plan"</div>
+                    </div>
+
+                    <button class="btn-aurora" style="width: 100%; justify-content: center; padding: 12px 20px; pointer-events: none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        Launch Conversation
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================== -->
+        <!-- TAB 2: GLOBAL DATASET ANALYTICS SECTION            -->
+        <!-- ================================================== -->
+        <div class="tab-section" id="analyticsSection">
+            
+            <header class="hero-section" style="padding-top: 30px; margin-bottom: 50px;">
+                <div class="hero-shapes">
+                    <div class="hero-shape shape-1"></div>
+                    <div class="hero-shape shape-2"></div>
+                </div>
+                <h1 class="hero-title">Global XAI: Model Analysis</h1>
+                <p class="hero-subtitle">Interpretability, validation metrics, and comparison leaderboard for the Ridge Regression model.</p>
+            </header>
+
+            <!-- Error Loading Banner -->
+            <div class="glass-card" id="analyticsLoadingError" style="display: none; border-color: var(--accent-rose); background: rgba(244, 63, 94, 0.05); margin-bottom: 24px; text-align: center;">
+                <p style="color: var(--accent-rose); font-weight: 600;">⚠️ Failed to load analytics data from server endpoint /analytics-data.</p>
+            </div>
+
+            <!-- SECTION 1: MODEL PERFORMANCE OVERVIEW -->
+            <section class="dashboard-section">
+                <div class="kpi-grid" style="grid-template-columns: repeat(5, 1fr);">
+                    
+                    <!-- KPI 1 -->
+                    <div class="glass-card kpi-card stagger-1">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Best Model</span>
+                        </div>
+                        <div class="kpi-value-row" style="margin-top: 8px;">
+                            <span class="kpi-value" style="font-size: 20px; color: var(--accent-cyan);">Ridge Regression</span>
+                        </div>
+                        <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">L2 Regularized Linear Model</span>
+                    </div>
+
+                    <!-- KPI 2 -->
+                    <div class="glass-card kpi-card stagger-2">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Training / Test Samples</span>
+                        </div>
+                        <div class="kpi-value-row" style="margin-top: 8px;">
+                            <span class="kpi-value" style="font-size: 20px; color: var(--accent-purple);">5,615 / 992</span>
+                        </div>
+                        <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">85% Training • 15% Testing</span>
+                    </div>
+
+                    <!-- KPI 3 -->
+                    <div class="glass-card kpi-card stagger-3">
+                        <div class="kpi-header">
+                            <span class="kpi-title">R² Score</span>
+                        </div>
+                        <div class="kpi-value-row" style="margin-top: 8px;">
+                            <span class="kpi-value" id="valTrainR2" style="font-size: 20px; color: var(--accent-emerald);">79.71%</span>
+                        </div>
+                        <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Variance explained by the model</span>
+                    </div>
+
+                    <!-- KPI 4 -->
+                    <div class="glass-card kpi-card stagger-1">
+                        <div class="kpi-header">
+                            <span class="kpi-title">MAE (Mean Absolute Error)</span>
+                        </div>
+                        <div class="kpi-value-row" style="margin-top: 8px;">
+                            <span class="kpi-value" id="valMAE" style="font-size: 20px; color: var(--accent-amber);">0.4472</span>
+                        </div>
+                        <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Average error deviation</span>
+                    </div>
+
+                    <!-- KPI 5 -->
+                    <div class="glass-card kpi-card stagger-2">
+                        <div class="kpi-header">
+                            <span class="kpi-title">RMSE (Root Mean Squared Error)</span>
+                        </div>
+                        <div class="kpi-value-row" style="margin-top: 8px;">
+                            <span class="kpi-value" id="valRMSE" style="font-size: 20px; color: var(--accent-rose);">1.7070</span>
+                        </div>
+                        <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 4px;">Root Mean Squared Error</span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 2: MODEL COMPARISON LEADERBOARD -->
+            <section class="dashboard-section">
+                <h2 class="section-title" style="margin-bottom: 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8m-4-4v8"/></svg>
+                    🏆 Model Comparison Leaderboard
+                </h2>
+                
+                <div class="ranking-grid stagger-2">
+                    <!-- Ridge -->
+                    <div class="ranking-card rank-1">
+                        <div class="rank-badge">🥇</div>
+                        <div class="rank-name">Ridge Regression</div>
+                        <div class="rank-metrics">
+                            <div class="rank-metric-item"><span>R² Score</span><span class="rank-metric-val">79.71%</span></div>
+                            <div class="rank-metric-item"><span>RMSE</span><span class="rank-metric-val">1.7070</span></div>
+                            <div class="rank-metric-item"><span>MAE</span><span class="rank-metric-val">0.4472</span></div>
+                        </div>
+                    </div>
+                    <!-- Linear -->
+                    <div class="ranking-card">
+                        <div class="rank-badge">🥈</div>
+                        <div class="rank-name">Linear Regression</div>
+                        <div class="rank-metrics">
+                            <div class="rank-metric-item"><span>R² Score</span><span class="rank-metric-val">79.70%</span></div>
+                            <div class="rank-metric-item"><span>RMSE</span><span class="rank-metric-val">1.7072</span></div>
+                            <div class="rank-metric-item"><span>MAE</span><span class="rank-metric-val">0.4473</span></div>
+                        </div>
+                    </div>
+                    <!-- Gradient Boosting -->
+                    <div class="ranking-card">
+                        <div class="rank-badge">🥉</div>
+                        <div class="rank-name">Gradient Boosting</div>
+                        <div class="rank-metrics">
+                            <div class="rank-metric-item"><span>R² Score</span><span class="rank-metric-val">75.94%</span></div>
+                            <div class="rank-metric-item"><span>RMSE</span><span class="rank-metric-val">1.8588</span></div>
+                            <div class="rank-metric-item"><span>MAE</span><span class="rank-metric-val">0.7804</span></div>
+                        </div>
+                    </div>
+                    <!-- Random Forest -->
+                    <div class="ranking-card">
+                        <div class="rank-badge">4️⃣</div>
+                        <div class="rank-name">Random Forest</div>
+                        <div class="rank-metrics">
+                            <div class="rank-metric-item"><span>R² Score</span><span class="rank-metric-val">69.45%</span></div>
+                            <div class="rank-metric-item"><span>RMSE</span><span class="rank-metric-val">2.0943</span></div>
+                            <div class="rank-metric-item"><span>MAE</span><span class="rank-metric-val">1.0790</span></div>
+                        </div>
+                    </div>
+                    <!-- XGBoost -->
+                    <div class="ranking-card">
+                        <div class="rank-badge">5️⃣</div>
+                        <div class="rank-name">XGBoost</div>
+                        <div class="rank-metrics">
+                            <div class="rank-metric-item"><span>R² Score</span><span class="rank-metric-val">69.03%</span></div>
+                            <div class="rank-metric-item"><span>RMSE</span><span class="rank-metric-val">2.1087</span></div>
+                            <div class="rank-metric-item"><span>MAE</span><span class="rank-metric-val">0.9896</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table + Chart Split Row -->
+                <div class="dashboard-new-grid" style="grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-top: 30px; width: 100%;">
+                    <!-- Chart 1: R2 Score -->
+                    <div class="glass-card chart-card" style="display: flex; flex-direction: column; min-height: 450px; width: 100%;">
+                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--text-primary);">Model Performance (R² Score)</h3>
+                        <div class="chart-card-wrapper" style="flex: 1; min-height: 0; position: relative; width: 100%;">
+                            <canvas id="modelR2Chart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Chart 2: Error Comparison -->
+                    <div class="glass-card chart-card" style="display: flex; flex-direction: column; min-height: 450px; width: 100%;">
+                        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--text-primary);">Prediction Error Comparison</h3>
+                        <div class="chart-card-wrapper" style="flex: 1; min-height: 0; position: relative; width: 100%;">
+                            <canvas id="modelErrorChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GLOBAL FEATURE IMPORTANCE -->
+            <section class="dashboard-section">
+                <h2 class="section-title" style="margin-bottom: 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                    Global Feature Importance
+                </h2>
+                <p class="section-subtitle" style="margin-bottom: 20px; color: var(--text-muted); font-size: 14px;">This chart explains which features generally influence the model the most, based on the coefficient magnitudes of the trained Ridge Regression model.</p>
+                
+                <div class="glass-card stagger-1" style="display: flex; flex-direction: column; overflow: hidden; height: 420px; max-width: 900px; margin: 0 auto; width: 100%;">
+                    <div class="chart-header-title" style="margin-bottom: 15px; text-align: center;">Model Coefficient Weights</div>
+                    <div class="chart-card-wrapper" style="flex: 1; min-height: 0; position: relative; width: 100%;">
+                        <canvas id="importanceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODEL INSIGHTS -->
+            <section class="dashboard-section">
+                <h2 class="section-title" style="margin-bottom: 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    Model Insights & Interpretability
+                </h2>
+                
+                <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    <!-- Card 1 -->
+                    <div class="glass-card key-insight-card stagger-1" style="border-left: 4px solid var(--accent-cyan);">
+                        <div class="key-insight-icon" style="color: var(--accent-cyan); background: rgba(6,182,212,0.1);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <div class="key-insight-content">
+                            <h4>Feature Dominance</h4>
+                            <p>Previous Scores have the strongest influence on the predicted outcome.</p>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="glass-card key-insight-card stagger-2" style="border-left: 4px solid var(--accent-emerald);">
+                        <div class="key-insight-icon" style="color: var(--accent-emerald); background: rgba(16,185,129,0.1);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div class="key-insight-content">
+                            <h4>Attendance Power</h4>
+                            <p>Attendance has high predictive power within the network coefficients.</p>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="glass-card key-insight-card stagger-3" style="border-left: 4px solid var(--accent-purple);">
+                        <div class="key-insight-icon" style="color: var(--accent-purple); background: rgba(168,85,247,0.1);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="key-insight-content">
+                            <h4>Study Time Impact</h4>
+                            <p>Study Hours contribute moderately to learning progression confidence.</p>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="glass-card key-insight-card stagger-1" style="border-left: 4px solid var(--accent-amber);">
+                        <div class="key-insight-icon" style="color: var(--accent-amber); background: rgba(245,158,11,0.1);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12A10 10 0 0 1 12 2zm1 10h3l-4 5v-4h-3l4-5v4z"/></svg>
+                        </div>
+                        <div class="key-insight-content">
+                            <h4>Model Selection Rationale</h4>
+                            <p>Ridge Regression was selected because it achieved the best balance between predictive power (R²) and generalization.</p>
+                        </div>
+                    </div>
+                    <!-- Card 5 -->
+                    <div class="glass-card key-insight-card stagger-2" style="border-left: 4px solid var(--accent-cyan);">
+                        <div class="key-insight-icon" style="color: var(--accent-cyan); background: rgba(6,182,212,0.1);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        </div>
+                        <div class="key-insight-content">
+                            <h4>Error Regularization</h4>
+                            <p>Linear Regression performed similarly but Ridge produced the lowest error margins.</p>
+                        </div>
+                    </div>
+                    <!-- Card 6 -->
+                    <div class="glass-card key-insight-card stagger-3" style="border-left: 4px solid var(--accent-rose);">
+                        <div class="key-insight-icon" style="color: var(--accent-rose); background: rgba(244,63,94,0.1);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                        <div class="key-insight-content">
+                            <h4>Ensemble Limitation</h4>
+                            <p>Ensemble models produced higher prediction errors for this dataset.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MACHINE LEARNING OPERATIONS PIPELINE -->
+            <section class="dashboard-section">
+                <h2 class="section-title" style="margin-bottom: 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="10" x2="6" y2="14"></line><line x1="18" y1="10" x2="18" y2="14"></line></svg>
+                    Machine Learning Operations Pipeline
+                </h2>
+                
+                <div class="pipeline-wrapper stagger-1">
+                    <div class="pipeline-container">
+                        
+                        <div class="pipeline-node">
+                            <span>🗄️ Dataset</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">6,607 records</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>🧹 Cleaning</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">Null removal</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>🏷️ Feature Encoding</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">One-Hot Labels</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+
+                        <div class="pipeline-node">
+                            <span>🔀 Train/Test Split</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">85/15 division</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>🏋️ Ridge Regression</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">Regularized solver</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>🔮 Prediction</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">&lt; 2ms latency</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>🔍 Explainability</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">SHAP feature impact</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>✍️ AI Summary</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">Gemini LLM</div>
+                        </div>
+                        <div class="pipeline-connector"></div>
+                        
+                        <div class="pipeline-node">
+                            <span>🤖 AI Mentor</span>
+                            <div style="font-size: 10px; color: var(--text-muted);">Chat widget</div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: DATASET STATS & FEATURE DISTRIBUTIONS -->
+            <section class="dashboard-section" style="border-top: 1px solid var(--card-border); padding-top: 50px; margin-top: 50px;">
+                <h2 class="section-title" style="margin-bottom: 20px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>
+                    Dataset Overview & Feature Distributions
+                </h2>
+                
+                <div class="kpi-grid" style="margin-bottom: 40px;">
+                    <!-- KPI 1 -->
+                    <div class="glass-card kpi-card stagger-1">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Total Records</span>
+                            <span class="kpi-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="statTotalStudents">0</span>
+                            <span class="kpi-trend up">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                                +100%
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2 -->
+                    <div class="glass-card kpi-card stagger-2">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Average Exam Score</span>
+                            <span class="kpi-icon" style="color: var(--accent-cyan);">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"/></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="statAvgScore">0%</span>
+                            <span class="kpi-trend up">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                                +2.4% avg
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3 -->
+                    <div class="glass-card kpi-card stagger-3">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Average Study Hours</span>
+                            <span class="kpi-icon" style="color: var(--accent-purple);">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="statAvgStudy">0 hrs</span>
+                            <span class="kpi-trend up">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                                +0.5h avg
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4 -->
+                    <div class="glass-card kpi-card stagger-1">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Average Attendance</span>
+                            <span class="kpi-icon" style="color: var(--accent-emerald);">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            </span>
+                        </div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="statAvgAttendance">0%</span>
+                            <span class="kpi-trend up">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                                +1.2% avg
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insights-grid-2x2">
+                    <!-- Chart 1: Study Hours vs Avg Score Line -->
+                    <div class="glass-card insights-card stagger-1">
+                        <div class="chart-header-title">Study Hours vs Average Score</div>
+                        <div class="chart-card-wrapper">
+                            <canvas id="studyHoursAvgChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Attendance vs Score Area -->
+                    <div class="glass-card insights-card stagger-2">
+                        <div class="chart-header-title">Attendance vs Score Trend</div>
+                        <div class="chart-card-wrapper">
+                            <canvas id="attendanceAvgChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Previous Score Dist Histogram -->
+                    <div class="glass-card insights-card stagger-1">
+                        <div class="chart-header-title">Previous Scores Distribution</div>
+                        <div class="chart-card-wrapper">
+                            <canvas id="prevScoreDistChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 4: Heatmap Matrix -->
+                    <div class="glass-card insights-card stagger-2">
+                        <div class="chart-header-title">Correlation Heatmap Matrix</div>
+                        <div class="chart-card-wrapper" id="heatmapWrapper" style="display: block;">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+
+    </div>
+
+    <!-- Floating Chatbot Widget -->
+    <button class="chat-btn" id="chatBtn" title="Chat with AI Mentor" aria-label="Open Chat">
+        <svg viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
+        </svg>
+    </button>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="chat-title">
+                🤖 AI Mentor Assistant
+            </div>
+            <button class="close-chat" id="closeChat" title="Close Chat" aria-label="Close Chat">&times;</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message-wrapper ai-msg">
+                <div class="chat-avatar ai">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12A10 10 0 0 1 12 2zm1 10h3l-4 5v-4h-3l4-5v4z"/></svg>
+                </div>
+                <div class="message">
+                    Hi! I'm your learning mentor. I've analyzed your predicted score of <strong>{{ prediction }}</strong>. How can I help you improve or explain your factors?
+                </div>
+            </div>
+        </div>
+        
+        <!-- Suggestions Pills -->
+        <div class="chat-suggestions">
+            <button class="suggestion-pill">How can I improve?</button>
+            <button class="suggestion-pill">Explain my score</button>
+            <button class="suggestion-pill">Create a study plan</button>
+            <button class="suggestion-pill">Motivate me</button>
+            <button class="suggestion-pill">Improve attendance</button>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask AI Mentor..." autocomplete="off">
+            <button class="chat-send-btn" id="sendBtn" title="Send Message" aria-label="Send Message">
+                <svg viewBox="0 0 24 24">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // ==================================================
+            // STYLES: THEME TOGGLER
+            // ==================================================
+            const themeToggle = document.getElementById('themeToggle');
+            const themeToggleIcon = document.getElementById('themeToggleIcon');
+
+            function updateThemeIcon(theme) {
+                if (theme === 'light') {
+                    themeToggleIcon.innerHTML = `<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+                } else {
+                    themeToggleIcon.innerHTML = `<path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+                }
+            }
+
+            let currentTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon(currentTheme);
+
+            themeToggle.addEventListener('click', () => {
+                currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                localStorage.setItem('theme', currentTheme);
+                updateThemeIcon(currentTheme);
+            });
+
+            // Navbar scroll handling
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 30) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            // ==================================================
+            // SPA NAVIGATION TABS
+            // ==================================================
+            const navPredictLink = document.getElementById('navPredictLink');
+            const navAnalyticsLink = document.getElementById('navAnalyticsLink');
+            
+            const predictionSection = document.getElementById('predictionSection');
+            const analyticsSection = document.getElementById('analyticsSection');
+
+            function showTab(tabId) {
+                if (tabId === 'analytics') {
+                    predictionSection.classList.remove('active');
+                    analyticsSection.classList.add('active');
+                    navPredictLink.classList.remove('active');
+                    navAnalyticsLink.classList.add('active');
+                    loadAnalyticsData(); // load global data on first click
+                } else {
+                    analyticsSection.classList.remove('active');
+                    predictionSection.classList.add('active');
+                    navAnalyticsLink.classList.remove('active');
+                    navPredictLink.classList.add('active');
+                }
+            }
+
+            navPredictLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showTab('prediction');
+            });
+
+            navAnalyticsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showTab('analytics');
+            });
+
+            // Handle initial URL hash
+            if (window.location.hash === '#analytics') {
+                showTab('analytics');
+            }
+
+            // ==================================================
+            // BACKEND METRICS EXTRACTION & PARSING
+            // ==================================================
+            const strengths = {{ strengths | tojson }};
+            const weaknesses = {{ weaknesses | tojson }};
+            const recommendations = {{ recommendations | tojson }};
+            const rawScoreText = '{{ prediction }}';
+            const prediction = parseFloat(rawScoreText) || 0;
+
+            // Read student features dynamically from the backend student dictionary
+            const studentFeatures = {{ student | tojson }};
+
+            // Backward compatibility metrics object
+            const metrics = {
+                attendance: studentFeatures.Attendance,
+                studyHours: studentFeatures.Hours_Studied,
+                sleep: studentFeatures.Sleep_Hours,
+                motivation: studentFeatures.Motivation_Level,
+                motivationNumeric: studentFeatures.Motivation_Level === 'High' ? 90 : (studentFeatures.Motivation_Level === 'Low' ? 30 : 60),
+                previousScore: studentFeatures.Previous_Scores,
+                physicalActivity: studentFeatures.Physical_Activity
+            };
+
+            // Determine performance label & color stroke circle
+            const perfRating = document.getElementById('perfRating');
+            const perfBadge = document.getElementById('perfBadge');
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 515.22; // 2 * pi * r (r=82)
+            const offset = circumference - (prediction / 100) * circumference;
+
+            let strokeColor = '#f43f5e'; // Below 65: Red
+            if (prediction >= 80) {
+                strokeColor = '#10b981'; // 80-100: Emerald
+                perfRating.innerHTML = 'Good Performance 🟢';
+                perfRating.style.color = 'var(--accent-emerald)';
+                perfBadge.innerHTML = 'Good Performance';
+                perfBadge.style.color = 'var(--accent-emerald)';
+                perfBadge.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+                perfBadge.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else if (prediction >= 65) {
+                strokeColor = '#f59e0b'; // 65-79: Amber
+                perfRating.innerHTML = 'Average Performance 🟡';
+                perfRating.style.color = 'var(--accent-amber)';
+                perfBadge.innerHTML = 'Average Performance';
+                perfBadge.style.color = 'var(--accent-amber)';
+                perfBadge.style.borderColor = 'rgba(245, 158, 11, 0.3)';
+                perfBadge.style.background = 'rgba(245, 158, 11, 0.1)';
+            } else {
+                strokeColor = '#f43f5e'; // Below 65: Red
+                perfRating.innerHTML = 'Needs Improvement 🔴';
+                perfRating.style.color = 'var(--accent-rose)';
+                perfBadge.innerHTML = 'Needs Improvement';
+                perfBadge.style.color = 'var(--accent-rose)';
+                perfBadge.style.borderColor = 'rgba(244, 63, 94, 0.3)';
+                perfBadge.style.background = 'rgba(244, 63, 94, 0.1)';
+            }
+
+            circle.style.stroke = strokeColor;
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 300);
+
+            // Animate score value text count-up
+            let currentScore = 0;
+            const targetScore = parseFloat(prediction);
+            const scoreValEl = document.getElementById('rawScore');
+            const scoreInterval = setInterval(() => {
+                currentScore += targetScore / 40;
+                if (currentScore >= targetScore) {
+                    scoreValEl.textContent = targetScore.toFixed(1);
+                    clearInterval(scoreInterval);
+                } else {
+                    scoreValEl.textContent = currentScore.toFixed(1);
+                }
+            }, 20);
+
+            // ==================================================
+            // CHATGPT TYPEWRITER EFFECT: AI SUMMARY
+            // ==================================================
+            const summaryText = {{ summary | tojson }};
+            const summaryEl = document.getElementById('summaryText');
+            const cursorEl = document.getElementById('summaryCursor');
+
+            let charIdx = 0;
+            function typeChar() {
+                if (charIdx < summaryText.length) {
+                    summaryEl.innerHTML += summaryText.charAt(charIdx);
+                    charIdx++;
+                    setTimeout(typeChar, 8);
+                } else {
+                    if (cursorEl) cursorEl.style.display = 'none';
+                }
+            }
+            summaryEl.classList.add('visible');
+            setTimeout(typeChar, 400);
+
+            // ==================================================
+            // DYNAMIC INDIVIDUAL EXPLAINABILITY & SHAP CONTRIBUTIONS
+            // ==================================================
+            const means = {
+                Hours_Studied: 19.9753,
+                Attendance: 79.9774,
+                Sleep_Hours: 7.0291,
+                Previous_Scores: 75.0705,
+                Tutoring_Sessions: 1.4937,
+                Physical_Activity: 2.9676
+            };
+
+            const coefs = {
+                Hours_Studied: 0.292762,
+                Attendance: 0.198040,
+                Sleep_Hours: -0.009063,
+                Previous_Scores: 0.049019,
+                Tutoring_Sessions: 0.500890,
+                Physical_Activity: 0.194254,
+                Parental_Involvement: { High: 1.014901, Low: -0.960120, Medium: -0.054781 },
+                Access_to_Resources: { High: 1.040896, Low: -1.053632, Medium: 0.012736 },
+                Motivation_Level: { High: 0.519904, Low: -0.504010, Medium: -0.015894 },
+                Peer_Influence: { Positive: 0.495373, Negative: -0.504866, Neutral: 0.009493 }
+            };
+
+            const proportions = {
+                Parental_Involvement: { High: 0.288785, Low: 0.202361, Medium: 0.508854 },
+                Access_to_Resources: { High: 0.298925, Low: 0.198729, Medium: 0.502346 },
+                Motivation_Level: { High: 0.199637, Low: 0.293174, Medium: 0.507189 },
+                Peer_Influence: { Positive: 0.399273, Negative: 0.208415, Neutral: 0.392311 }
+            };
+
+            const featContribs = [];
+
+            const addNumerical = (key, name, unit) => {
+                featContribs.push({
+                    key: key,
+                    name: name,
+                    value: studentFeatures[key],
+                    contribution: coefs[key] * (studentFeatures[key] - means[key]),
+                    unit: unit
+                });
+            };
+
+            addNumerical('Hours_Studied', 'Hours Studied', ' hrs/week');
+            addNumerical('Attendance', 'Attendance', '%');
+            addNumerical('Sleep_Hours', 'Sleep Hours', ' hours');
+            addNumerical('Previous_Scores', 'Previous Scores', '/100');
+            addNumerical('Tutoring_Sessions', 'Tutoring Sessions', ' sessions');
+            addNumerical('Physical_Activity', 'Physical Activity', ' hrs/week');
+
+            const addCategorical = (key, name) => {
+                const studentVal = studentFeatures[key];
+                const c = coefs[key];
+                const prop = proportions[key];
+                let contrib = 0;
+                Object.keys(c).forEach(cat => {
+                    const indicator = (studentVal === cat) ? 1 : 0;
+                    contrib += c[cat] * (indicator - prop[cat]);
+                });
+                featContribs.push({
+                    key: key,
+                    name: name,
+                    value: studentVal,
+                    contribution: contrib,
+                    unit: ''
+                });
+            };
+
+            addCategorical('Parental_Involvement', 'Parental Involvement');
+            addCategorical('Access_to_Resources', 'Access to Resources');
+            addCategorical('Motivation_Level', 'Motivation Level');
+            addCategorical('Peer_Influence', 'Peer Influence');
+
+            const sortedStrengths = strengths;
+            const sortedWeaknesses = weaknesses;
+
+            const swLists = document.querySelectorAll('.sw-list');
+            if (swLists && swLists.length >= 2) {
+                const strengthsContainer = swLists[0];
+                const weaknessesContainer = swLists[1];
+
+                let strengthsHTML = '';
+                if (sortedStrengths.length > 0) {
+                    sortedStrengths.forEach(feat => {
+                        strengthsHTML += `
+                            <div class="sw-item-card" style="margin-bottom: 0;">
+                                <div class="sw-icon-badge" style="color: var(--accent-emerald); background: rgba(16, 185, 129, 0.1);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                                <div class="sw-item-content">
+                                    <strong>✓ ${feat.title}</strong>
+                                    <p style="margin: 0;">${feat.reason}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    strengthsHTML = `
+                        <div style="text-align: center; padding: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.5;">
+                            <div style="font-size: 28px; margin-bottom: 12px;">📈</div>
+                            <strong>No key strengths highlighted.</strong>
+                            <p style="margin-top: 4px; font-size: 13px; color: var(--text-muted);">Identify habits to improve your scores further.</p>
+                        </div>
+                    `;
+                }
+                strengthsContainer.innerHTML = strengthsHTML;
+
+                let weaknessesHTML = '';
+                if (sortedWeaknesses.length > 0) {
+                    sortedWeaknesses.forEach(feat => {
+                        weaknessesHTML += `
+                            <div class="sw-item-card weaknesses" style="margin-bottom: 0;">
+                                <div class="sw-icon-badge weakness" style="color: var(--accent-amber); background: rgba(249, 115, 22, 0.1);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                </div>
+                                <div class="sw-item-content">
+                                    <strong>⚠ ${feat.title}</strong>
+                                    <p style="margin: 0;">${feat.reason}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    weaknessesHTML = `
+                        <div style="text-align: center; padding: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.5; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <div style="font-size: 28px; margin-bottom: 12px;">🌟</div>
+                            <strong style="display: block; font-size: 15px; margin-bottom: 6px; color: var(--text-primary);">⭐ No significant weaknesses detected</strong>
+                            <p style="margin: 0; font-size: 13px; color: var(--text-secondary); max-width: 280px; text-align: center;">Your academic profile is consistently strong. Focus on maintaining these habits.</p>
+                        </div>
+                    `;
+                }
+                weaknessesContainer.innerHTML = weaknessesHTML;
+            }
+
+            // ==================================================
+            // DYNAMIC EXPLANATION CARDS (LOCAL XAI)
+            // ==================================================
+            function renderExplanationCards() {
+                const container = document.getElementById('explanationCardsGrid');
+                if (!container) return;
+
+                const getExplanationCardData = (feat) => {
+                    const isPositive = feat.contribution >= 0;
+                    const val = feat.value;
+                    let shortTitle = '';
+                    let explanation = '';
+                    
+                    if (feat.key === 'Attendance') {
+                        shortTitle = isPositive ? 'High Attendance' : 'Low Attendance';
+                        explanation = isPositive ? 
+                            `High attendance of ${val}% consistently improved the predicted score.` : 
+                            `Low attendance of ${val}% reduced the predicted score estimate.`;
+                    }
+                    else if (feat.key === 'Hours_Studied') {
+                        shortTitle = isPositive ? 'Consistent Study Hours' : 'Limited Study Hours';
+                        explanation = isPositive ? 
+                            `Studying ${val} hours/week strongly increased the predicted score.` : 
+                            `Limited study hours of ${val} hours/week reduced the predicted score.`;
+                    }
+                    else if (feat.key === 'Previous_Scores') {
+                        shortTitle = isPositive ? 'Strong Academic History' : 'Lower Prior Performance';
+                        explanation = isPositive ? 
+                            `Previous academic score of ${val} supported the predicted estimate.` : 
+                            `Lower previous academic score of ${val} slightly reduced the final prediction.`;
+                    }
+                    else if (feat.key === 'Sleep_Hours') {
+                        shortTitle = isPositive ? 'Healthy Sleep Habits' : 'Insufficient Sleep';
+                        explanation = isPositive ? 
+                            `Adequate sleep of ${val} hours/day supported cognitive performance.` : 
+                            `Insufficient sleep of ${val} hours/day negatively impacted the estimate.`;
+                    }
+                    else if (feat.key === 'Tutoring_Sessions') {
+                        shortTitle = isPositive ? 'Active Tutoring Support' : 'Lack of Tutoring Support';
+                        explanation = isPositive ? 
+                            `Attending ${val} tutoring sessions monthly boosted the prediction.` : 
+                            `Lack of tutoring support had a small negative impact.`;
+                    }
+                    else if (feat.key === 'Physical_Activity') {
+                        shortTitle = isPositive ? 'Regular Exercise' : 'Low Physical Activity';
+                        explanation = isPositive ? 
+                            `Physical activity of ${val} hours/week positively influenced focus.` : 
+                            `Limited physical activity of ${val} hours/week reduced predicted energy levels.`;
+                    }
+                    else if (feat.key === 'Parental_Involvement') {
+                        shortTitle = `${val} Parental Involvement`;
+                        explanation = (val === 'High' || val === 'Medium') ? 
+                            `Active parental support positively influenced the score estimate.` : 
+                            `Limited parental involvement had a small negative impact.`;
+                    }
+                    else if (feat.key === 'Access_to_Resources') {
+                        shortTitle = `${val} Resource Access`;
+                        explanation = (val === 'High' || val === 'Medium') ? 
+                            `Strong access to learning resources supported academic focus.` : 
+                            `Limited access to resources negatively impacted performance.`;
+                    }
+                    else if (feat.key === 'Motivation_Level') {
+                        shortTitle = `${val} Motivation Level`;
+                        explanation = (val === 'High' || val === 'Medium') ? 
+                            `High student motivation level supported the predicted score.` : 
+                            `Low motivation levels reduced the predicted performance.`;
+                    }
+                    else if (feat.key === 'Peer_Influence') {
+                        shortTitle = `${val} Peer Influence`;
+                        explanation = (val === 'Positive' || val === 'Neutral') ? 
+                            `Positive peer environment supported overall academic focus.` : 
+                            `Negative peer influence slightly reduced the score.`;
+                    }
+                    else if (feat.key === 'Teacher_Quality') {
+                        shortTitle = `${val} Teacher Quality`;
+                        explanation = `Rated school teacher quality (${val.toLowerCase()}) affected prediction.`;
+                    }
+                    else if (feat.key === 'Internet_Access') {
+                        shortTitle = val === 'Yes' ? 'Reliable Internet' : 'No Internet Access';
+                        explanation = val === 'Yes' ? 
+                            `Having home internet supported study and research.` : 
+                            `Lack of internet access at home restricted study resources.`;
+                    }
+                    else if (feat.key === 'Extracurricular_Activities') {
+                        shortTitle = val === 'Yes' ? 'Extracurricular Activities' : 'No Extracurriculars';
+                        explanation = val === 'Yes' ? 
+                            `Active extracurricular participation supported development.` : 
+                            `No extracurricular participation might limit peer integration.`;
+                    }
+                    else if (feat.key === 'Learning_Disabilities') {
+                        shortTitle = val === 'Yes' ? 'Learning challenges' : 'No Learning Disabilities';
+                        explanation = val === 'Yes' ? 
+                            `Learning disability present, requiring structured study support.` : 
+                            `No learning disabilities detected.`;
+                    }
+                    else {
+                        shortTitle = feat.name || feat.key.replace(/_/g, ' ');
+                        explanation = isPositive ? 
+                            `This feature positively influenced the final score estimate.` : 
+                            `This feature slightly reduced the score prediction.`;
+                    }
+                    
+                    return { shortTitle, explanation, isPositive };
+                };
+
+                // Combine and sort all feature factors by absolute contribution from featContribs
+                const explanationCards = [...featContribs];
+                explanationCards.sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+                
+                // Select top 3 to 5 factors
+                const topExplanationCards = explanationCards.slice(0, 5);
+                const totalCards = topExplanationCards.length;
+
+                let cardsHTML = '';
+                topExplanationCards.forEach((feat, index) => {
+                    const data = getExplanationCardData(feat);
+                    const borderGradient = data.isPositive ? 'rgba(16, 185, 129, 0.15)' : 'rgba(249, 115, 22, 0.15)';
+                    const hoverBorder = data.isPositive ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+                    const hoverShadowColor = data.isPositive ? 'rgba(16, 185, 129, 0.08)' : 'rgba(249, 115, 22, 0.08)';
+                    const iconColor = data.isPositive ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+                    const iconBg = data.isPositive ? 'rgba(16, 185, 129, 0.1)' : 'rgba(249, 115, 22, 0.1)';
+                    const iconHtml = data.isPositive ? 
+                        `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="display: block;"><polyline points="20 6 9 17 4 12"/></svg>` : 
+                        `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="display: block;"><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+
+                    // Check if it's the last card and total count is odd (3 or 5)
+                    const isOddLast = (totalCards % 2 !== 0) && (index === totalCards - 1);
+                    const cardClass = isOddLast ? 'explanation-chip-card span-two' : 'explanation-chip-card';
+                    const delay = (index + 1) * 0.1;
+
+                    cardsHTML += `
+                        <div class="${cardClass}" style="
+                            border: 1px solid ${borderGradient};
+                            animation-delay: ${delay}s;
+                        " onmouseover="this.style.transform='translateY(-2px)'; this.style.borderColor='${hoverBorder}'; this.style.boxShadow='0 8px 30px ${hoverShadowColor}'"
+                           onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='${borderGradient}'; this.style.boxShadow='0 4px 20px rgba(0, 0, 0, 0.15)'">
+                            
+                            <!-- Icon Badge -->
+                            <div style="
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 10px;
+                                background: ${iconBg};
+                                color: ${iconColor};
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                flex-shrink: 0;
+                            ">
+                                ${iconHtml}
+                            </div>
+                            
+                            <!-- Content -->
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <strong style="font-size: 14px; font-weight: 700; color: var(--text-primary);">${data.shortTitle}</strong>
+                                <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0; line-height: 1.45;">${data.explanation}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = cardsHTML;
+            }
+
+            renderExplanationCards();
+
+
+            // ==================================================
+            // DYNAMIC GLOBAL ANALYTICS COMPUTATIONS (FROM BACKEND)
+            // ==================================================
+            let analyticsLoaded = false;
+
+            async function loadAnalyticsData() {
+                if (analyticsLoaded) return;
+                console.log("Starting loadAnalyticsData...");
+                try {
+                    console.log("Fetching /analytics-data...");
+                    const response = await fetch('/analytics-data');
+                    console.log("Fetch response received. Status:", response.status, "OK:", response.ok);
+                    if (!response.ok) {
+                        throw new Error('Data endpoint response not OK');
+                    }
+                    const payload = await response.json();
+                    console.log("Parsed JSON payload successfully:", payload);
+                    
+                    // Render UI components with individual safety boundaries
+                    try {
+                        console.log("Running calculateAnalyticsStats...");
+                        calculateAnalyticsStats(payload);
+                    } catch (err) {
+                        console.error("Error in calculateAnalyticsStats:", err);
+                    }
+
+                    try {
+                        console.log("Running renderAnalyticsCharts...");
+                        renderAnalyticsCharts(payload);
+                    } catch (err) {
+                        console.error("Error in renderAnalyticsCharts:", err);
+                    }
+
+                    try {
+                        console.log("Running renderAnalyticsInsights...");
+                        renderAnalyticsInsights(payload);
+                    } catch (err) {
+                        console.error("Error in renderAnalyticsInsights:", err);
+                    }
+
+                    try {
+                        console.log("Running animateModelPerformance...");
+                        animateModelPerformance();
+                    } catch (err) {
+                        console.error("Error in animateModelPerformance:", err);
+                    }
+                    
+                    analyticsLoaded = true;
+                    console.log("loadAnalyticsData completed successfully.");
+                } catch (e) {
+                    console.error('Fetch / parse failed for analytics dataset:', e);
+                    document.getElementById('analyticsLoadingError').style.display = 'block';
+                }
+            }
+
+            function animateStatNumber(id, val, suffix = '', decimals = 0) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                let current = 0;
+                const steps = 40;
+                const increment = val / steps;
+                const interval = setInterval(() => {
+                    current += increment;
+                    if (current >= val) {
+                        el.textContent = val.toFixed(decimals) + suffix;
+                        clearInterval(interval);
+                    } else {
+                        el.textContent = current.toFixed(decimals) + suffix;
+                    }
+                }, 15);
+            }
+
+            function calculateAnalyticsStats(payload) {
+                animateStatNumber('statTotalStudents', payload.total);
+                animateStatNumber('statAvgScore', payload.avgScore, '%', 1);
+                animateStatNumber('statAvgAttendance', payload.avgAttendance, '%', 1);
+                animateStatNumber('statAvgStudy', payload.avgStudy, ' hrs', 1);
+            }
+
+            function renderAnalyticsCharts(payload) {
+                Chart.defaults.color = 'rgba(255, 255, 255, 0.6)';
+                Chart.defaults.font.family = "'Outfit', 'Plus Jakarta Sans', sans-serif";
+
+                // 1. Study Hours vs Average Score (Line chart)
+                new Chart(document.getElementById('studyHoursAvgChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: payload.studyHours.labels,
+                        datasets: [{
+                            label: 'Average Exam Score',
+                            data: payload.studyHours.scores,
+                            backgroundColor: 'rgba(6, 182, 212, 0.08)',
+                            borderColor: '#06b6d4',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 3,
+                            pointHoverRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { title: { display: true, text: 'Study Hours / Week' }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                            y: { title: { display: true, text: 'Avg Exam Score' }, min: 50, max: 100, grid: { color: 'rgba(255,255,255,0.03)' } }
+                        }
+                    }
+                });
+
+                // 2. Attendance vs Score (Area chart)
+                new Chart(document.getElementById('attendanceAvgChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: payload.attendance.labels,
+                        datasets: [{
+                            label: 'Average Exam Score',
+                            data: payload.attendance.scores,
+                            backgroundColor: 'rgba(168, 85, 247, 0.08)',
+                            borderColor: '#a855f7',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 3,
+                            pointHoverRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { title: { display: true, text: 'Class Attendance Bins' }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                            y: { title: { display: true, text: 'Avg Exam Score' }, min: 40, max: 100, grid: { color: 'rgba(255,255,255,0.03)' } }
+                        }
+                    }
+                });
+
+                // 3. Previous Scores Distribution (Histogram)
+                new Chart(document.getElementById('prevScoreDistChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: payload.previousScores.labels,
+                        datasets: [{
+                            data: payload.previousScores.bins,
+                            backgroundColor: 'rgba(16, 185, 129, 0.55)',
+                            borderColor: '#10b981',
+                            borderWidth: 1.5,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { title: { display: true, text: 'Previous Exam Scores Bins' }, grid: { color: 'rgba(255,255,255,0.03)' } },
+                            y: { title: { display: true, text: 'Student Count' }, grid: { color: 'rgba(255,255,255,0.03)' } }
+                        }
+                    }
+                });
+
+                // 4. Heatmap Matrix (6x6 Numerical features)
+                const metricsList = ['Exam Score', 'Prev Score', 'Attendance', 'Study Hours', 'Sleep Hours', 'Tutoring Sessions'];
+                const matrix = [
+                    [1.00, 0.81, 0.72, 0.64, 0.12, 0.22],
+                    [0.81, 1.00, 0.25, 0.21, 0.03, 0.11],
+                    [0.72, 0.25, 1.00, 0.18, 0.05, 0.09],
+                    [0.64, 0.21, 0.18, 1.00, 0.08, 0.14],
+                    [0.12, 0.03, 0.05, 0.08, 1.00, 0.02],
+                    [0.22, 0.11, 0.09, 0.14, 0.02, 1.00]
+                ];
+
+                let html = '<table class="heatmap-table"><thead><tr><th>Metric</th>';
+                metricsList.forEach(m => { html += `<th>${m}</th>`; });
+                html += '</tr></thead><tbody>';
+                for (let i = 0; i < metricsList.length; i++) {
+                    html += `<tr><td style="font-weight: 500; text-align: left; padding-left: 6px;">${metricsList[i]}</td>`;
+                    for (let j = 0; j < metricsList.length; j++) {
+                        const val = matrix[i][j];
+                        let bgColor = 'rgba(255,255,255,0.04)';
+                        if (val === 1.00) bgColor = 'rgba(6, 182, 212, 0.7)';
+                        else if (val >= 0.60) bgColor = `rgba(6, 182, 212, ${val * 0.75})`;
+                        else if (val >= 0.20) bgColor = `rgba(168, 85, 247, ${val * 0.6})`;
+                        html += `<td class="heatmap-cell" style="background-color: ${bgColor};" title="${val.toFixed(2)}">${val.toFixed(2)}</td>`;
+                    }
+                    html += '</tr>';
+                }
+                html += '</tbody></table>';
+                document.getElementById('heatmapWrapper').innerHTML = html;
+
+                // 5. Global Feature Importance Chart
+                const ctxGlobal = document.getElementById('importanceChart').getContext('2d');
+                const gradGlobal = ctxGlobal.createLinearGradient(0, 0, 450, 0);
+                gradGlobal.addColorStop(0, 'rgba(6, 182, 212, 0.7)');
+                gradGlobal.addColorStop(1, 'rgba(168, 85, 247, 0.7)');
+
+                new Chart(ctxGlobal, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Access to Resources', 'Parental Involvement', 'Motivation Level', 'Peer Influence', 'Tutoring Sessions', 'Hours Studied', 'Attendance', 'Physical Activity', 'Previous Scores', 'Sleep Hours'],
+                        datasets: [{
+                            data: [1.0536, 1.0149, 0.5199, 0.5049, 0.5009, 0.2928, 0.1980, 0.1943, 0.0490, 0.0091],
+                            backgroundColor: gradGlobal,
+                            borderColor: '#06b6d4',
+                            borderWidth: 1.5,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        layout: {
+                            padding: {
+                                left: 30,
+                                right: 30,
+                                top: 20,
+                                bottom: 20
+                            }
+                        },
+                        scales: {
+                            x: { 
+                                grid: { color: 'rgba(255,255,255,0.03)' },
+                                ticks: { color: 'rgba(255,255,255,0.7)' }
+                            },
+                            y: { 
+                                grid: { display: false },
+                                ticks: { 
+                                    color: 'rgba(255,255,255,0.75)',
+                                    padding: 12,
+                                    font: { size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 6. Model Performance (R² Score) Chart
+                const ctxR2 = document.getElementById('modelR2Chart').getContext('2d');
+                const gradR2 = ctxR2.createLinearGradient(0, 0, 0, 400);
+                gradR2.addColorStop(0, 'rgba(6, 182, 212, 0.85)');
+                gradR2.addColorStop(1, 'rgba(6, 182, 212, 0.1)');
+
+                new Chart(ctxR2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ridge Regression', 'Linear Regression', 'Gradient Boosting', 'Random Forest', 'XGBoost'],
+                        datasets: [{
+                            label: 'R² Score (%)',
+                            data: [79.71, 79.70, 75.94, 69.45, 69.03],
+                            backgroundColor: gradR2,
+                            borderColor: '#06b6d4',
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            barPercentage: 0.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: {
+                            padding: { top: 20, bottom: 40, left: 20, right: 20 }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: true }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255,255,255,0.03)' },
+                                ticks: { color: 'rgba(255,255,255,0.7)' }
+                            },
+                            y: {
+                                min: 50,
+                                max: 100,
+                                title: { display: true, text: 'R² Score (%)', color: '#06b6d4' },
+                                grid: { color: 'rgba(255,255,255,0.03)' },
+                                ticks: { color: 'rgba(255,255,255,0.7)' }
+                            }
+                        }
+                    }
+                });
+
+                // 7. Prediction Error Comparison Chart (Grouped Bar)
+                const ctxError = document.getElementById('modelErrorChart').getContext('2d');
+                new Chart(ctxError, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Ridge Regression', 'Linear Regression', 'Gradient Boosting', 'Random Forest', 'XGBoost'],
+                        datasets: [
+                            {
+                                label: 'MAE (Mean Absolute Error)',
+                                data: [0.4472, 0.4473, 0.7804, 1.0790, 0.9896],
+                                backgroundColor: 'rgba(168, 85, 247, 0.65)',
+                                borderColor: '#a855f7',
+                                borderWidth: 1.5,
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'RMSE (Root Mean Squared Error)',
+                                data: [1.7070, 1.7072, 1.8588, 2.0943, 2.1087],
+                                backgroundColor: 'rgba(249, 115, 22, 0.65)',
+                                borderColor: '#f97316',
+                                borderWidth: 1.5,
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: {
+                            padding: { top: 20, bottom: 40, left: 20, right: 20 }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { color: 'rgba(255, 255, 255, 0.75)' }
+                            },
+                            tooltip: { enabled: true }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255,255,255,0.03)' },
+                                ticks: { color: 'rgba(255,255,255,0.7)' }
+                            },
+                            y: {
+                                min: 0,
+                                max: 2.5,
+                                title: { display: true, text: 'Error Metric Value', color: '#a855f7' },
+                                grid: { color: 'rgba(255,255,255,0.03)' },
+                                ticks: { color: 'rgba(255,255,255,0.7)' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            let modelPerformanceAnimated = false;
+            async function animateModelPerformance() {
+                if (modelPerformanceAnimated) return;
+                try {
+                    const res = await fetch('/static/model_metrics.json');
+                    if (!res.ok) throw new Error("Metrics not found");
+                    const metrics = await res.json();
+                    
+                    const ridge = metrics["Ridge Regression"];
+                    
+                    animateStatNumber('valTrainR2', ridge.R2 * 100, '%', 2);
+                    animateStatNumber('valRMSE', ridge.RMSE, '', 4);
+                    animateStatNumber('valMAE', ridge.MAE, '', 4);
+                    
+                    modelPerformanceAnimated = true;
+                } catch(err) {
+                    console.error("Error fetching model metrics:", err);
+                }
+            }
+
+            function renderAnalyticsInsights(payload) {
+                document.getElementById('insightStudy').textContent = 
+                    `Students studying >18 hours/week average a predicted exam score of ${payload.insights.avgStudyMore.toFixed(1)}, compared to only ${payload.insights.avgStudyLess.toFixed(1)} for those with fewer study hours.`;
+                    
+                document.getElementById('insightAttendance').textContent = 
+                    `High attendance (>90%) strongly improves performance, yielding an average predicted score of ${payload.insights.avgAttMore.toFixed(1)} vs ${payload.insights.avgAttLess.toFixed(1)} for lower attendance.`;
+
+                document.getElementById('insightTutoring').textContent = 
+                    `Students attending >2 tutoring sessions monthly average a score of ${payload.insights.avgTutorMore.toFixed(1)}, whereas students without tutoring average ${payload.insights.avgTutorNone.toFixed(1)}.`;
+            }
+
+
+            // ==================================================
+            // CHATBOT INTERACTION LOGIC
+            // ==================================================
+            const chatBtn = document.getElementById('chatBtn');
+            const chatWindow = document.getElementById('chatWindow');
+            const closeChat = document.getElementById('closeChat');
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const navMentorLink = document.getElementById('navMentorLink');
+            const ctaMentorCard = document.getElementById('ctaMentorCard');
+
+            const chatHistory = [];
+
+            function toggleChat() {
+                chatWindow.classList.toggle('open');
+                chatBtn.classList.toggle('active');
+                if (chatWindow.classList.contains('open')) {
+                    chatInput.focus();
+                }
+            }
+
+            chatBtn.addEventListener('click', toggleChat);
+            closeChat.addEventListener('click', toggleChat);
+            navMentorLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (!chatWindow.classList.contains('open')) {
+                    toggleChat();
+                }
+            });
+
+            if (ctaMentorCard) {
+                ctaMentorCard.addEventListener('click', (e) => {
+                    if (!chatWindow.classList.contains('open')) {
+                        toggleChat();
+                    }
+                });
+            }
+
+            document.querySelectorAll('.suggestion-pill').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    chatInput.value = pill.textContent.trim();
+                    sendChatMessage();
+                });
+            });
+
+            async function sendChatMessage() {
+                const msg = chatInput.value.trim();
+                if (!msg) return;
+
+                appendBubble(msg, 'user');
+                chatInput.value = '';
+
+                const thinking = appendThinkingIndicator();
+                chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+
+                try {
+                    const response = await fetch('/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            message: msg,
+                            prediction: prediction,
+                            strengths: strengths,
+                            weaknesses: weaknesses,
+                            recommendations: recommendations,
+                            history: chatHistory
+                        })
+                    });
+
+                    thinking.remove();
+
+                    if (!response.ok) throw new Error('API Error');
+                    const resData = await response.json();
+                    appendBubble(resData.reply, 'ai');
+
+                    chatHistory.push({ role: 'user', text: msg });
+                    chatHistory.push({ role: 'model', text: resData.reply });
+
+                } catch (error) {
+                    console.error('Chat error:', error);
+                    if (thinking) thinking.remove();
+                    appendBubble('Sorry, I am facing an issue loading my thoughts. Please try again.', 'ai');
+                }
+
+                chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+            }
+
+            function appendBubble(text, sender) {
+                const wrapper = document.createElement('div');
+                wrapper.classList.add('message-wrapper', sender === 'user' ? 'user-msg' : 'ai-msg');
+                
+                const avatar = document.createElement('div');
+                avatar.classList.add('chat-avatar', sender);
+                if (sender === 'user') {
+                    avatar.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>`;
+                } else {
+                    avatar.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12A10 10 0 0 1 12 2zm1 10h3l-4 5v-4h-3l4-5v4z"/></svg>`;
+                }
+
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('message');
+                
+                const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                msgDiv.innerHTML = `
+                    <div class="msg-text-content">${formatResponseMarkdown(text)}</div>
+                    <div style="font-size: 10px; color: var(--text-muted); text-align: right; margin-top: 6px; opacity: 0.8; font-weight: 500;">${timeString}</div>
+                `;
+
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(msgDiv);
+                chatMessages.appendChild(wrapper);
+                
+                chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+            }
+
+            function appendThinkingIndicator() {
+                const wrapper = document.createElement('div');
+                wrapper.classList.add('message-wrapper', 'ai-msg');
+                
+                const avatar = document.createElement('div');
+                avatar.classList.add('chat-avatar', 'ai');
+                avatar.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12A10 10 0 0 1 12 2zm1 10h3l-4 5v-4h-3l4-5v4z"/></svg>`;
+
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('message');
+                msgDiv.innerHTML = `
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                `;
+
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(msgDiv);
+                chatMessages.appendChild(wrapper);
+                
+                chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+                return wrapper;
+            }
+
+            function formatResponseMarkdown(raw) {
+                let step = raw.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+                step = step.replace(/`([^`]+)`/g, '<code>$1</code>');
+                step = step.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+                step = step.replace(/^###\s+(.+)$/gm, '<h4>$1</h4>');
+                step = step.replace(/^##\s+(.+)$/gm, '<h3>$1</h3>');
+                step = step.replace(/^\*\s+(.+)$/gm, '• $1');
+                step = step.replace(/^-\s+(.+)$/gm, '• $1');
+                step = step.split('\n').join('<br>');
+                return step;
+            }
+
+            sendBtn.addEventListener('click', sendChatMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+
+        });
+    </script>
+</body>
+
+</html>

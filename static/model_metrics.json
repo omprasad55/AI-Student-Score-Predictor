@@ -1,0 +1,42 @@
+{
+    "Ridge Regression": {
+        "rank": 1,
+        "emoji": "🥇",
+        "R2": 0.7971,
+        "MAE": 0.4472,
+        "RMSE": 1.7070,
+        "isBest": true
+    },
+    "Linear Regression": {
+        "rank": 2,
+        "emoji": "🥈",
+        "R2": 0.7970,
+        "MAE": 0.4473,
+        "RMSE": 1.7072,
+        "isBest": false
+    },
+    "Gradient Boosting": {
+        "rank": 3,
+        "emoji": "🥉",
+        "R2": 0.7594,
+        "MAE": 0.7804,
+        "RMSE": 1.8588,
+        "isBest": false
+    },
+    "Random Forest": {
+        "rank": 4,
+        "emoji": "4️⃣",
+        "R2": 0.6945,
+        "MAE": 1.0790,
+        "RMSE": 2.0943,
+        "isBest": false
+    },
+    "XGBoost": {
+        "rank": 5,
+        "emoji": "5️⃣",
+        "R2": 0.6903,
+        "MAE": 0.9896,
+        "RMSE": 2.1087,
+        "isBest": false
+    }
+}
