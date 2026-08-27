@@ -127,44 +127,6 @@ The dataset contains multiple academic and personal factors including:
 
 ---
 
-## 📸 Project Screenshots
-
-### Home Page
-
-![Home](screenshots/home1.png)
-
----
-
-### Prediction Dashboard
-
-![Prediction Dashboard](screenshots/home2.png)
-
----
-
-### Local Explainable AI
-
-![Local XAI](screenshots/local1.png)
-
-![Local XAI](screenshots/local2.png)
-
----
-
-### Global Explainable AI
-
-![Global Dashboard](screenshots/global1.png)
-
-![Model Analytics](screenshots/global2.png)
-
-![Feature Importance](screenshots/global3.png)
-
----
-
-### AI Mentor
-
-![AI Mentor](screenshots/ai.png)
-
----
-
 ## 📁 Project Structure
 
 ```text
