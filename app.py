@@ -11,11 +11,9 @@ app = Flask(__name__)
 # Load trained model
 model = joblib.load("models/ridge_model.pkl")
 
-
 @app.route("/")
 def home():
     return render_template("index.html")
-
 
 @app.route("/predict", methods=["POST"])
 def predict():

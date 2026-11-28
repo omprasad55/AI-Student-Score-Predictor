@@ -241,14 +241,3 @@ http://127.0.0.1:5000
 
 ---
 
-## 👩‍💻 Author
-
-**Sanskriti Sharma**
-Lovely Professional University, Phagwara, Punjab
-B.Tech Computer Science Engineering (Artificial Intelligence & Machine Learning)
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
