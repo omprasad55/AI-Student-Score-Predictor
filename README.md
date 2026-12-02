@@ -156,7 +156,7 @@ Student-Performance-AI/
 Clone the repository
 
 ```bash
-git clone https://github.com/sanskriti8505/student-performance-ai
+git clone https://github.com/omprasad55/student-performance-ai
 ```
 
 Move into the project directory
